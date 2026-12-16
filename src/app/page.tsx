@@ -1,69 +1,262 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { CopyEmailButton } from "@/components/CopyEmailButton";
+import { FadeIn, MaskedHeadline } from "@/components/MotionPrimitives";
+import { ProjectShowcase } from "@/components/ProjectShowcase";
+import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
+import { SpotlightCard } from "@/components/SpotlightCard";
+import { EXPERIENCE, PROFILE } from "@/data/portfolio";
+
+const ROTATING_SPECIALTIES = [
+  "Full-Stack Web Apps",
+  "WhatsApp & CRM Pipelines",
+  "React Native & Expo",
+  "APIs, Queues & Realtime",
+];
+
+const EDITORIAL_INDEX = [
+  {
+    num: "01",
+    title: "Work Experience & Resume",
+    meta: "Skyestudio · FlexiSAF · STORIHUB",
+    href: "/about",
+  },
+  {
+    num: "02",
+    title: "Employ Me or Commission a Project",
+    meta: "Internships · Junior Roles · Freelance Builds",
+    href: "/hire",
+  },
+  {
+    num: "03",
+    title: "Sponsor & Support Store",
+    meta: "AI Subscriptions · Tips · 1-Hour Tech Sessions",
+    href: "/support",
+  },
+];
+
+export default function HomePage() {
+  const [roleIdx, setRoleIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRoleIdx((prev) => (prev + 1) % ROTATING_SPECIALTIES.length);
+    }, 2600);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto w-full max-w-7xl px-6 sm:px-10">
+      {/* Editorial Asymmetric Hero */}
+      <section className="py-14 md:py-24">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#1c1a19] pb-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-[#cbc7c4]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+              </span>
+              {PROFILE.availability}
+            </span>
+
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#6e6a65]">
+              <MapPin className="h-3.5 w-3.5" />
+              {PROFILE.location}
+            </span>
+          </div>
+
+          <span className="hidden font-mono text-xs text-[#6e6a65] sm:inline">
+            Press <kbd className="rounded border border-[#22201e] bg-[#100e0d] px-1.5 py-0.5 text-[#cbc7c4]">Ctrl K</kbd> to navigate
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+          {/* Left 8 columns: Editorial Statement & Bio */}
+          <div className="space-y-7 lg:col-span-8">
+            <MaskedHeadline
+              text="Building web & mobile products that ship cleanly."
+              className="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-2xl text-base leading-relaxed text-[#807b76] sm:text-lg"
+            >
+              {PROFILE.bio}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-wrap items-center gap-3 pt-1"
+            >
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  href="/projects"
+                  className="group inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#060504] transition-all hover:bg-[#cbc7c4]"
+                >
+                  <span>Explore Work</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </motion.div>
+
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  href="/hire"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#1f1d1c] bg-[#0b0a09] px-4 py-2.5 text-sm font-medium text-[#cbc7c4] transition-colors hover:border-[#3a3734] hover:bg-[#100e0d] hover:text-white"
+                >
+                  <span>Hire / Commission</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </motion.div>
+
+              <CopyEmailButton email={PROFILE.email} />
+
+              <div className="flex items-center gap-2 pl-1">
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  className="rounded-lg border border-[#1f1d1c] bg-[#0b0a09] p-2.5 text-[#807b76] transition-colors hover:border-[#3a3734] hover:text-white"
+                >
+                  <GithubIcon className="h-4 w-4" />
+                </a>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="rounded-lg border border-[#1f1d1c] bg-[#0b0a09] p-2.5 text-[#807b76] transition-colors hover:border-[#3a3734] hover:text-white"
+                >
+                  <LinkedinIcon className="h-4 w-4" />
+                </a>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Right 4 columns: Personal Identity & Live Focus */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4"
           >
-            Documentation
-          </a>
+            <SpotlightCard className="p-5">
+              <div className="flex items-center gap-4 border-b border-[#1c1a19] pb-4">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#22201e] bg-[#060504]">
+                  <Image
+                    src="/images/mubarak.jpg"
+                    alt={PROFILE.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover object-top"
+                    priority
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-base font-semibold text-white">
+                    {PROFILE.name}
+                  </p>
+                  <p className="font-mono text-xs text-[#807b76]">
+                    {PROFILE.title}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-3 font-mono text-xs">
+                <div>
+                  <span className="text-[#6e6a65]">Currently focused on</span>
+                  <div className="mt-1 h-5 overflow-hidden">
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={ROTATING_SPECIALTIES[roleIdx]}
+                        initial={{ y: 14, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -14, opacity: 0 }}
+                        transition={{ duration: 0.28 }}
+                        className="text-white"
+                      >
+                        {ROTATING_SPECIALTIES[roleIdx]}
+                      </motion.p>
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                <div className="border-t border-[#1c1a19] pt-3">
+                  <span className="text-[#6e6a65]">Recent Experience</span>
+                  <p className="mt-1 text-[#cbc7c4]">
+                    {EXPERIENCE[0].company} · {EXPERIENCE[1].company}
+                  </p>
+                </div>
+              </div>
+            </SpotlightCard>
+          </motion.div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Selected Work with Interactive UI Previews */}
+      <FadeIn>
+        <section className="border-t border-[#1c1a19] py-16">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#6e6a65]">
+                Selected Work
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Platforms, Dashboards &amp; Apps
+              </h2>
+            </div>
+            <Link
+              href="/projects"
+              className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#cbc7c4] transition-colors hover:text-white"
+            >
+              <span>View all 6 projects</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          <ProjectShowcase limit={4} />
+        </section>
+      </FadeIn>
+
+      {/* Editorial Index List */}
+      <FadeIn>
+        <section className="border-t border-[#1c1a19] py-14">
+          <div className="divide-y divide-[#1c1a19] border-y border-[#1c1a19]">
+            {EDITORIAL_INDEX.map((row) => (
+              <Link
+                key={row.num}
+                href={row.href}
+                className="group flex flex-col justify-between gap-2 py-6 transition-colors hover:bg-[#100e0d]/60 sm:flex-row sm:items-center sm:px-4"
+              >
+                <div className="flex items-center gap-5">
+                  <span className="font-mono text-xs text-[#6e6a65]">
+                    {row.num}
+                  </span>
+                  <span className="text-lg font-semibold text-white transition-colors group-hover:text-[#cbc7c4]">
+                    {row.title}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 pl-9 sm:pl-0">
+                  <span className="font-mono text-xs text-[#6e6a65]">
+                    {row.meta}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-[#807b76] transition-transform group-hover:translate-x-1 group-hover:text-white" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </FadeIn>
+    </main>
   );
 }
