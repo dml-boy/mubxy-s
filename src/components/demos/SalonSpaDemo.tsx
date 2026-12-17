@@ -8,6 +8,7 @@ import {
   Calendar,
   Clock,
   Flower2,
+  Mail,
   MapPin,
   MessageCircle,
   Minus,
@@ -17,7 +18,7 @@ import {
   Star,
   X,
 } from "lucide-react";
-import type { ClientDemoConfig } from "@/data/clientDemos";
+import { formatDemoPrice, type ClientDemoConfig } from "@/data/clientDemos";
 
 interface Treatment {
   id: string;
@@ -135,6 +136,9 @@ const TIME_SLOTS = [
 ];
 
 export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
+  const currency = client.currency ?? "NGN";
+  const city = client.city ?? "Lagos";
+  const usesEmail = !client.phone && Boolean(client.email);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [bag, setBag] = useState<Record<string, number>>({ "swedish-calm-ritual": 1 });
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -169,16 +173,17 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
   const totalPrice = bookedItems.reduce((sum, i) => sum + i.price * i.qty, 0);
   const totalMins = bookedItems.reduce((sum, i) => sum + i.durationMins * i.qty, 0);
 
-  function buildWhatsAppBookingUrl() {
+  function buildBookingActionUrl() {
     const lines = bookedItems.map(
-      (i) => `• ${i.name} ×${i.qty} (${i.duration}) — ₦${(i.price * i.qty).toLocaleString("en-NG")}`,
+      (i) =>
+        `• ${i.name} ×${i.qty} (${i.duration}) — ${formatDemoPrice(i.price * i.qty, currency)}`,
     );
     const msg = [
       `Hello ${client.brandName}! I'd like to book an appointment:`,
       ``,
       ...lines,
       ``,
-      `Estimated Total: ₦${totalPrice.toLocaleString("en-NG")} (~${totalMins} mins)`,
+      `Estimated Total: ${formatDemoPrice(totalPrice, currency)} (~${totalMins} mins)`,
       `Preferred Slot: ${timeSlot}`,
       guestName ? `Guest Name: ${guestName}` : null,
       therapistNote ? `Preferences / Note: ${therapistNote}` : null,
@@ -186,6 +191,11 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
       .filter(Boolean)
       .join("\n");
 
+    if (usesEmail && client.email) {
+      return `mailto:${client.email}?subject=${encodeURIComponent(
+        `Appointment Booking — ${client.brandName}`,
+      )}&body=${encodeURIComponent(msg)}`;
+    }
     return `https://wa.me/${client.phone}?text=${encodeURIComponent(msg)}`;
   }
 
@@ -230,7 +240,7 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
           >
             <ShoppingBag className="h-3.5 w-3.5 text-[#D9A78C]" />
             <span>
-              Booking Bag ({totalCount}) · ₦{totalPrice.toLocaleString("en-NG")}
+              Booking Bag ({totalCount}) · {formatDemoPrice(totalPrice, currency)}
             </span>
           </button>
         </div>
@@ -254,7 +264,8 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#5F5046]">
               Explore transparent treatment pricing, pair your salon &amp; spa rituals together,
-              and lock in your preferred Lagos time slot straight to WhatsApp with zero back-and-forth.
+              and lock in your preferred {city} time slot{" "}
+              {usesEmail ? "straight by email" : "straight to WhatsApp"} with zero back-and-forth.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -308,7 +319,9 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
                 Calm Essence Aromatherapy Massage
               </p>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-sm font-bold text-[#241E1A]">₦45,000 · 75 mins</span>
+                <span className="text-sm font-bold text-[#241E1A]">
+                  {formatDemoPrice(45000, currency)} · 75 mins
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -397,7 +410,7 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
 
                 <div className="mt-5 flex items-center justify-between border-t border-[#F2EAE0] pt-4">
                   <span className="text-lg font-bold text-[#241E1A]">
-                    ₦{item.price.toLocaleString("en-NG")}
+                    {formatDemoPrice(item.price, currency)}
                   </span>
 
                   {qty === 0 ? (
@@ -451,7 +464,7 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
               </span>
               <span>Confirm Appointment (~{totalMins} mins)</span>
             </span>
-            <span className="text-[#D9A78C]">₦{totalPrice.toLocaleString("en-NG")} →</span>
+            <span className="text-[#D9A78C]">{formatDemoPrice(totalPrice, currency)} →</span>
           </button>
         </div>
       )}
@@ -503,7 +516,7 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-[#241E1A]">{item.name}</p>
                         <p className="text-xs font-semibold text-[#B58468]">
-                          {item.duration} · ₦{(item.price * item.qty).toLocaleString("en-NG")}
+                          {item.duration} · {formatDemoPrice(item.price * item.qty, currency)}
                         </p>
                       </div>
 
@@ -581,18 +594,20 @@ export function SalonSpaDemo({ client }: { client: ClientDemoConfig }) {
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-sm text-[#5F5046]">Appointment Total</span>
                   <span className="text-xl font-bold text-[#241E1A]">
-                    ₦{totalPrice.toLocaleString("en-NG")}
+                    {formatDemoPrice(totalPrice, currency)}
                   </span>
                 </div>
 
                 <a
-                  href={buildWhatsAppBookingUrl()}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={buildBookingActionUrl()}
+                  target={usesEmail ? undefined : "_blank"}
+                  rel={usesEmail ? undefined : "noreferrer"}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-bold text-[#0E1A12] shadow-lg transition-colors hover:bg-[#1FB858]"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Confirm Booking on WhatsApp</span>
+                  {usesEmail ? <Mail className="h-4 w-4" /> : <MessageCircle className="h-4 w-4" />}
+                  <span>
+                    {usesEmail ? "Confirm Booking via Email" : "Confirm Booking on WhatsApp"}
+                  </span>
                 </a>
               </div>
             )}

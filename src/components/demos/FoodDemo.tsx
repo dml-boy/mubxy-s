@@ -18,7 +18,7 @@ import {
   Utensils,
   X,
 } from "lucide-react";
-import type { ClientDemoConfig } from "@/data/clientDemos";
+import { formatDemoPrice, type ClientDemoConfig } from "@/data/clientDemos";
 
 interface MenuItem {
   id: string;
@@ -138,6 +138,9 @@ const DELIVERY_AREAS = [
 ];
 
 export function FoodDemo({ client }: { client: ClientDemoConfig }) {
+  const currency = client.currency ?? "NGN";
+  const city = client.city ?? "Lagos";
+  const deliveryAreas = client.deliveryAreas ?? DELIVERY_AREAS;
   const isCakeFocused = client.defaultCategory === "Cakes & Pastries";
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>(
     client.defaultCategory ?? "All",
@@ -147,7 +150,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [customerName, setCustomerName] = useState("");
-  const [area, setArea] = useState(DELIVERY_AREAS[0]);
+  const [area, setArea] = useState(deliveryAreas[0]);
   const [deliveryNote, setDeliveryNote] = useState("");
   const [eventGuests, setEventGuests] = useState("50 Guests");
 
@@ -179,14 +182,14 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
 
   function buildWhatsAppOrderUrl() {
     const lines = cartItems.map(
-      (i) => `• ${i.name} ×${i.qty} — ₦${(i.price * i.qty).toLocaleString("en-NG")}`,
+      (i) => `• ${i.name} ×${i.qty} — ${formatDemoPrice(i.price * i.qty, currency)}`,
     );
     const message = [
       `Hello ${client.brandName}! I'd like to place an order:`,
       ``,
       ...lines,
       ``,
-      `Order Subtotal: ₦${subtotal.toLocaleString("en-NG")}`,
+      `Order Subtotal: ${formatDemoPrice(subtotal, currency)}`,
       `Delivery Area: ${area}`,
       customerName ? `Customer Name: ${customerName}` : null,
       deliveryNote ? `Note: ${deliveryNote}` : null,
@@ -198,7 +201,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
   }
 
   const cateringUrl = `https://wa.me/${client.phone}?text=${encodeURIComponent(
-    `Hello ${client.brandName}! I'd like an event catering quote for ${eventGuests} in Lagos.`,
+    `Hello ${client.brandName}! I'd like an event catering quote for ${eventGuests} in ${city}.`,
   )}`;
 
   const featuredItem = isCakeFocused ? MENU_ITEMS[2] : MENU_ITEMS[0];
@@ -250,7 +253,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
             >
               <ShoppingBag className="h-3.5 w-3.5 text-[#F4B886]" />
               <span>
-                Bag ({totalCount}) · ₦{subtotal.toLocaleString("en-NG")}
+                Bag ({totalCount}) · {formatDemoPrice(subtotal, currency)}
               </span>
             </button>
           </div>
@@ -263,7 +266,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#DFD2C2] bg-[#F2E9DD] px-3.5 py-1.5 text-xs font-medium text-[#8C2D1E]">
               <Flame className="h-3.5 w-3.5 text-[#C2412D]" />
-              <span>{client.brandName} · Freshly Prepared in Lagos</span>
+              <span>{client.brandName} · Freshly Prepared in {city}</span>
             </div>
 
             <h1
@@ -301,11 +304,11 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
             <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-[#E6DDD0] pt-6 text-xs text-[#5C493E]">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Star className="h-4 w-4 fill-[#D99B26] text-[#D99B26]" />
-                4.9 / 5 from 300+ Lagos orders
+                4.9 / 5 from 300+ {city} orders
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Clock className="h-4 w-4 text-[#C2412D]" />
-                Same-Day Island &amp; Mainland Dispatch
+                {city === "Lagos" ? "Same-Day Island & Mainland Dispatch" : "Same-Day Local Dispatch"}
               </span>
             </div>
           </div>
@@ -315,7 +318,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#E2D6C7] shadow-2xl shadow-[#1C1411]/10">
               <Image
                 src={isCakeFocused ? "/demos/crave/pastries.jpg" : "/demos/crave/hero-feast.jpg"}
-                alt={`${client.brandName} Lagos Gourmet Menu`}
+                alt={`${client.brandName} ${city} Gourmet Menu`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -331,7 +334,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
               <p className="mt-0.5 text-sm font-bold text-[#1C1411]">{featuredItem.name}</p>
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-sm font-bold text-[#1C1411]">
-                  ₦{featuredItem.price.toLocaleString("en-NG")}
+                  {formatDemoPrice(featuredItem.price, currency)}
                 </span>
                 <button
                   type="button"
@@ -429,7 +432,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
 
                 <div className="flex items-center justify-between border-t border-[#F0E8DC] px-5 py-4">
                   <span className="text-lg font-bold text-[#1C1411]">
-                    ₦{item.price.toLocaleString("en-NG")}
+                    {formatDemoPrice(item.price, currency)}
                   </span>
 
                   {qty === 0 ? (
@@ -482,7 +485,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
               className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl"
               style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
             >
-              Planning a Lagos Event? Book {client.brandName} Early.
+              Planning a {city} Event? Book {client.brandName} Early.
             </h2>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#D7C9B8]">
               From intimate 20-guest celebrations to 200-guest corporate pop-ups, get custom trays
@@ -545,7 +548,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
               </span>
               <span>Review Order &amp; Checkout</span>
             </span>
-            <span className="text-[#F4B886]">₦{subtotal.toLocaleString("en-NG")} →</span>
+            <span className="text-[#F4B886]">{formatDemoPrice(subtotal, currency)} →</span>
           </button>
         </div>
       )}
@@ -592,7 +595,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-[#1C1411]">{item.name}</p>
                         <p className="text-xs font-semibold text-[#C2412D]">
-                          ₦{(item.price * item.qty).toLocaleString("en-NG")}
+                          {formatDemoPrice(item.price * item.qty, currency)}
                         </p>
                       </div>
 
@@ -633,14 +636,14 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
                     <div>
                       <label className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#5C493E]">
                         <MapPin className="h-3.5 w-3.5 text-[#C2412D]" />
-                        <span>Lagos Delivery Area</span>
+                        <span>{city} Delivery Area</span>
                       </label>
                       <select
                         value={area}
                         onChange={(e) => setArea(e.target.value)}
                         className="w-full rounded-xl border border-[#DFD2C2] bg-white px-3.5 py-2.5 text-sm text-[#1C1411] focus:border-[#C2412D] focus:outline-none"
                       >
-                        {DELIVERY_AREAS.map((d) => (
+                        {deliveryAreas.map((d) => (
                           <option key={d} value={d}>
                             {d}
                           </option>
@@ -670,7 +673,7 @@ export function FoodDemo({ client }: { client: ClientDemoConfig }) {
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-sm text-[#5C493E]">Order Subtotal</span>
                   <span className="text-xl font-bold text-[#1C1411]">
-                    ₦{subtotal.toLocaleString("en-NG")}
+                    {formatDemoPrice(subtotal, currency)}
                   </span>
                 </div>
 

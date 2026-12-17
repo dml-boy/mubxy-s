@@ -1,4 +1,5 @@
 export type DemoTemplate = "real-estate" | "food" | "music" | "photo" | "spa";
+export type DemoCurrency = "NGN" | "GBP" | "USD" | "AED";
 
 export interface ClientDemoConfig {
   slug: string;
@@ -11,6 +12,39 @@ export interface ClientDemoConfig {
   phone: string;
   template: DemoTemplate;
   defaultCategory?: "All" | "Small Chops" | "Cakes & Pastries" | "Event Trays" | "Drinks";
+  currency?: DemoCurrency;
+  city?: string;
+  deliveryAreas?: string[];
+  email?: string;
+}
+
+export function convertDemoPrice(ngnAmount: number, currency: DemoCurrency = "NGN"): number {
+  switch (currency) {
+    case "GBP":
+      return Math.max(15, Math.round(ngnAmount / 2500) * 5);
+    case "USD":
+      return Math.max(20, Math.round(ngnAmount / 2000) * 5);
+    case "AED":
+      return Math.max(75, Math.round(ngnAmount / 550) * 5);
+    case "NGN":
+    default:
+      return ngnAmount;
+  }
+}
+
+export function formatDemoPrice(ngnAmount: number, currency: DemoCurrency = "NGN"): string {
+  const val = convertDemoPrice(ngnAmount, currency);
+  switch (currency) {
+    case "GBP":
+      return `£${val.toLocaleString("en-GB")}`;
+    case "USD":
+      return `$${val.toLocaleString("en-US")}`;
+    case "AED":
+      return `AED ${val.toLocaleString("en-US")}`;
+    case "NGN":
+    default:
+      return `₦${val.toLocaleString("en-NG")}`;
+  }
 }
 
 export const CLIENT_DEMOS: ClientDemoConfig[] = [
@@ -256,6 +290,249 @@ export const CLIENT_DEMOS: ClientDemoConfig[] = [
     description:
       "High-craft grooming, deep-tissue spa rituals, facials, and effortless Victoria Island appointment booking at Johnny Salon & Spa.",
     phone: "2348080808805",
+    template: "spa",
+  },
+  // --- Verified Foreign Leads (UK, Dubai/UAE, USA) ---
+  {
+    slug: "cakes-by-bims",
+    brandName: "Cakes by BIMS",
+    shortName: "Cakes by BIMS",
+    monogram: "CB",
+    location: "Manchester · UK",
+    city: "Manchester",
+    currency: "GBP",
+    tagline: "Bespoke Celebration Cakes & Event Bakes — Manchester, UK",
+    description:
+      "Handcrafted custom cakes, celebration boxes, and event catering platters across Manchester with instant online ordering.",
+    phone: "447515971282",
+    email: "cakesbybims@gmail.com",
+    template: "food",
+    defaultCategory: "Cakes & Pastries",
+    deliveryAreas: [
+      "Manchester City Centre",
+      "Didsbury",
+      "Salford Quays",
+      "Chorlton",
+      "Greater Manchester",
+    ],
+  },
+  {
+    slug: "bakers-parlour-london",
+    brandName: "Bakers Parlour Ltd",
+    shortName: "Bakers Parlour Ltd",
+    monogram: "BP",
+    location: "London · UK",
+    city: "London",
+    currency: "GBP",
+    tagline: "Artisanal Celebration Cakes & Bakery — London, UK",
+    description:
+      "Made-to-order bespoke cakes, luxury pastry boxes, and London event dessert tables with direct WhatsApp checkout.",
+    phone: "447946367078",
+    email: "bakersparlour2@gmail.com",
+    template: "food",
+    defaultCategory: "Cakes & Pastries",
+    deliveryAreas: [
+      "Central London",
+      "Canary Wharf",
+      "Kensington & Chelsea",
+      "Stratford / East London",
+      "Greater London",
+    ],
+  },
+  {
+    slug: "the-artisan-cookery",
+    brandName: "The Artisan Cookery",
+    shortName: "The Artisan Cookery",
+    monogram: "AC",
+    location: "London · UK",
+    city: "London",
+    currency: "GBP",
+    tagline: "Event Catering, Canapés & Buffets — London, UK",
+    description:
+      "Executive buffet trays, bespoke canapé boxes, and private London event catering with fast online order requests.",
+    phone: "447464263525",
+    email: "theartisancookery@gmail.com",
+    template: "food",
+    defaultCategory: "Event Trays",
+    deliveryAreas: [
+      "Central London",
+      "Mayfair & Soho",
+      "Canary Wharf",
+      "South London",
+      "Greater London",
+    ],
+  },
+  {
+    slug: "posh-treats-uk",
+    brandName: "Posh Treats",
+    shortName: "Posh Treats",
+    monogram: "PT",
+    location: "Manchester · UK",
+    city: "Manchester",
+    currency: "GBP",
+    tagline: "Luxury Event Catering, Grills & Platters — Manchester, UK",
+    description:
+      "Gourmet event platters, savory bites, and bespoke celebration catering across Manchester and the UK.",
+    phone: "447466261885",
+    email: "poshtreatspastries@gmail.com",
+    template: "food",
+    defaultCategory: "Small Chops",
+    deliveryAreas: [
+      "Manchester City Centre",
+      "Trafford",
+      "Salford",
+      "Stockport",
+      "Nationwide UK Courier",
+    ],
+  },
+  {
+    slug: "k-hair-studio-london",
+    brandName: "K Hair Studio",
+    shortName: "K Hair Studio",
+    monogram: "KH",
+    location: "King's Cross · London, UK",
+    city: "London",
+    currency: "GBP",
+    tagline: "Luxury Hair Styling & Salon Sanctuary — King's Cross, London",
+    description:
+      "Silk press, luxury extensions, color transformations, and effortless King's Cross appointment booking.",
+    phone: "447904059971",
+    email: "khairstudiolondon@gmail.com",
+    template: "spa",
+  },
+  {
+    slug: "gazelle-hairdressing",
+    brandName: "Gazelle Hairdressing",
+    shortName: "Gazelle Hairdressing",
+    monogram: "GH",
+    location: "Enfield · London, UK",
+    city: "London",
+    currency: "GBP",
+    tagline: "Bespoke Hair Styling & Beauty Lounge — Enfield, London",
+    description:
+      "Precision hair styling, scalp spa rituals, and instant WhatsApp appointment booking in Enfield, London.",
+    phone: "447482724442",
+    email: "gazellehairdressing@gmail.com",
+    template: "spa",
+  },
+  {
+    slug: "mhair-luxury-dubai",
+    brandName: "M.Hair Luxury Beauty Center",
+    shortName: "M.Hair Luxury",
+    monogram: "MH",
+    location: "JBR · Marsa Dubai, UAE",
+    city: "Dubai",
+    currency: "AED",
+    tagline: "VIP Hair Atelier & Beauty Lounge — JBR, Dubai",
+    description:
+      "Luxury hair artistry, spa rituals, nail artistry, and instant concierge booking at JBR Dubai.",
+    phone: "971586994868",
+    email: "administration@mahirluxury.com",
+    template: "spa",
+  },
+  {
+    slug: "escape-reality-spa-dubai",
+    brandName: "Escape Reality Spa",
+    shortName: "Escape Reality Spa",
+    monogram: "ER",
+    location: "Jumeirah Beach Road · Dubai, UAE",
+    city: "Dubai",
+    currency: "AED",
+    tagline: "Luxury Wellness Spa & Hammam Sanctuary — Jumeirah, Dubai",
+    description:
+      "Private massage suites, Moroccan Hammam rituals, facials, and 1-tap Dubai concierge booking.",
+    phone: "971568857997",
+    email: "info@dubai-spas.com",
+    template: "spa",
+  },
+  {
+    slug: "yh-studios-dxb",
+    brandName: "YH Studios DXB",
+    shortName: "YH STUDIOS DXB",
+    monogram: "YH",
+    location: "Barsha Heights · Dubai, UAE",
+    city: "Dubai",
+    currency: "AED",
+    tagline: "Editorial Photography & Commercial Studio — Dubai",
+    description:
+      "Luxury fashion portraits, commercial brand shoots, and instant session booking in Barsha Heights, Dubai.",
+    phone: "971528349964",
+    email: "info@yhstudiosdxb.com",
+    template: "photo",
+  },
+  {
+    slug: "dubai-shootings",
+    brandName: "Dubai Shootings",
+    shortName: "DUBAI SHOOTINGS",
+    monogram: "DS",
+    location: "Downtown Dubai · UAE",
+    city: "Dubai",
+    currency: "AED",
+    tagline: "Concept Editorial & Luxury Portrait Photography — Dubai",
+    description:
+      "High-fashion Downtown Dubai portraits, couple shoots, and luxury campaign photography with fast online booking.",
+    phone: "971523367146",
+    email: "info@dubaishootings.com",
+    template: "photo",
+  },
+  {
+    slug: "atlanta-studio-12",
+    brandName: "Atlanta Studio 12",
+    shortName: "ATLANTA STUDIO 12",
+    monogram: "A12",
+    location: "Green Industrial Way · Atlanta, GA",
+    city: "Atlanta",
+    currency: "USD",
+    tagline: "Recording Studio, Mixing & Beat Store — Atlanta, GA",
+    description:
+      "Book vocal sessions, mixing & mastering, and license commercial instrumentals at Atlanta Studio 12.",
+    phone: "14044550277",
+    email: "Atlantastudio12@gmail.com",
+    template: "music",
+  },
+  {
+    slug: "mic-studios-atlanta",
+    brandName: "The M.I.C Studios Experience",
+    shortName: "THE M.I.C STUDIOS",
+    monogram: "MIC",
+    location: "Greater Atlanta, GA · USA",
+    city: "Atlanta",
+    currency: "USD",
+    tagline: "Editorial Photography & Visual Production — Atlanta, GA",
+    description:
+      "Portrait sessions, artist press kits, and brand campaigns in Greater Atlanta with instant session booking.",
+    phone: "14049815893",
+    email: "themicpictures@gmail.com",
+    template: "photo",
+  },
+  {
+    slug: "wow-photo-studios-miami",
+    brandName: "Wow Photo Studios",
+    shortName: "WOW PHOTO STUDIOS",
+    monogram: "WP",
+    location: "Miami, FL · USA",
+    city: "Miami",
+    currency: "USD",
+    tagline: "Editorial Studio & Commercial Photography — Miami, FL",
+    description:
+      "Luxury portrait sets, fashion lookbooks, and commercial shoot packages in Miami with 1-tap booking.",
+    phone: "17022088282",
+    email: "Luvisfreeproductions@gmail.com",
+    template: "photo",
+  },
+  {
+    slug: "karlie-co-dallas",
+    brandName: "Karlie & Co. Studio",
+    shortName: "Karlie & Co. Studio",
+    monogram: "KC",
+    location: "Dallas Design District, TX · USA",
+    city: "Dallas",
+    currency: "USD",
+    tagline: "Private Grooming & Luxury Styling Suite — Dallas, TX",
+    description:
+      "Bespoke cuts, scalp & spa treatments, and effortless Dallas Design District appointment booking.",
+    phone: "",
+    email: "karlieandco.studio@gmail.com",
     template: "spa",
   },
 ];

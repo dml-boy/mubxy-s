@@ -15,7 +15,7 @@ import {
   Sparkles,
   Volume2,
 } from "lucide-react";
-import type { ClientDemoConfig } from "@/data/clientDemos";
+import { formatDemoPrice, type ClientDemoConfig } from "@/data/clientDemos";
 
 interface BeatTrack {
   id: string;
@@ -101,18 +101,18 @@ const TRACKS: BeatTrack[] = [
 const LICENSES = [
   {
     name: "MP3 Lease",
-    price: "₦25,000",
+    priceNgn: 25000,
     perks: ["Untagged 320kbps MP3", "Up to 50,000 streams", "Music video rights"],
   },
   {
     name: "WAV + Stems",
-    price: "₦75,000",
+    priceNgn: 75000,
     highlight: true,
     perks: ["24-bit WAV + Trackout Stems", "500,000 streams", "Commercial radio & shows"],
   },
   {
     name: "Exclusive Rights",
-    price: "₦250,000",
+    priceNgn: 250000,
     perks: ["Full exclusive ownership", "Unlimited streams & sales", "Removed from store"],
   },
 ];
@@ -120,6 +120,8 @@ const LICENSES = [
 const GENRES = ["All", "Afrobeats", "Amapiano", "Afro-Trap"] as const;
 
 export function MusicStudioDemo({ client }: { client: ClientDemoConfig }) {
+  const currency = client.currency ?? "NGN";
+  const city = client.city ?? "Lagos";
   const [genre, setGenre] = useState<(typeof GENRES)[number]>("All");
   const [query, setQuery] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -297,7 +299,7 @@ export function MusicStudioDemo({ client }: { client: ClientDemoConfig }) {
           <div className="relative h-[400px] sm:h-[450px]">
             <Image
               src="/demos/sonic/hero-studio.jpg"
-              alt={`${client.brandName} Lagos Recording Studio`}
+              alt={`${client.brandName} ${city} Recording Studio`}
               fill
               priority
               sizes="(max-width: 1200px) 100vw, 1200px"
@@ -307,15 +309,17 @@ export function MusicStudioDemo({ client }: { client: ClientDemoConfig }) {
 
             <div className="relative z-10 flex h-full flex-col justify-end p-6 sm:p-11">
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#C8FF00]/40 bg-[#C8FF00]/10 px-3 py-1 text-[11px] font-semibold text-[#C8FF00]">
-                <Headphones className="h-3.5 w-3.5" /> {client.brandName} · Session Booking &amp;
-                Beat Licensing
+                <Headphones className="h-3.5 w-3.5" /> {client.brandName} ·{" "}
+                {currency === "NGN"
+                  ? "Session Booking & Beat Licensing"
+                  : "Instant Audio Previews & Direct Booking"}
               </span>
 
               <h1
                 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.03] tracking-tight text-white sm:text-6xl"
                 style={{ fontFamily: "var(--font-syne), sans-serif" }}
               >
-                Lagos Sound, Ready to License in One Tap.
+                {city} Sound, Ready to License in One Tap.
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-300">
@@ -469,7 +473,7 @@ export function MusicStudioDemo({ client }: { client: ClientDemoConfig }) {
                     className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#050507] transition-colors hover:bg-[#C8FF00]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
-                    <span>License · ₦{track.mp3Price.toLocaleString("en-NG")}+</span>
+                    <span>License · {formatDemoPrice(track.mp3Price, currency)}+</span>
                   </a>
                 </div>
               </div>
@@ -514,7 +518,9 @@ export function MusicStudioDemo({ client }: { client: ClientDemoConfig }) {
                     </span>
                   )}
                 </div>
-                <p className="mt-3 text-3xl font-extrabold text-white">{lic.price}</p>
+                <p className="mt-3 text-3xl font-extrabold text-white">
+                  {formatDemoPrice(lic.priceNgn, currency)}
+                </p>
                 <ul className="mt-4 space-y-2 text-xs text-zinc-300">
                   {lic.perks.map((perk) => (
                     <li key={perk} className="flex items-center gap-2">

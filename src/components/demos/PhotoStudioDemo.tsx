@@ -15,7 +15,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import type { ClientDemoConfig } from "@/data/clientDemos";
+import { formatDemoPrice, type ClientDemoConfig } from "@/data/clientDemos";
 
 interface ShootPackage {
   id: string;
@@ -129,11 +129,12 @@ const CATEGORIES = [
 ] as const;
 
 export function PhotoStudioDemo({ client }: { client: ClientDemoConfig }) {
+  const currency = client.currency ?? "NGN";
+  const city = client.city ?? "Lagos";
+  const onLocationLabel = `On-Location (+${formatDemoPrice(25000, currency)})`;
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [selected, setSelected] = useState<ShootPackage | null>(null);
-  const [shootMode, setShootMode] = useState<"In-Studio Session" | "On-Location (+₦25k)">(
-    "In-Studio Session",
-  );
+  const [shootMode, setShootMode] = useState<"studio" | "location">("studio");
   const [clientName, setClientName] = useState("");
   const [shootDate, setShootDate] = useState("This Saturday, 1:00 PM");
   const [moodNote, setMoodNote] = useState("");
@@ -145,17 +146,18 @@ export function PhotoStudioDemo({ client }: { client: ClientDemoConfig }) {
   }, [category]);
 
   function getTotalEstimate(pkg: ShootPackage) {
-    return pkg.price + (shootMode === "On-Location (+₦25k)" ? 25000 : 0);
+    return pkg.price + (shootMode === "location" ? 25000 : 0);
   }
 
   function buildWhatsAppLink(pkg: ShootPackage) {
     const total = getTotalEstimate(pkg);
+    const setupLabel = shootMode === "location" ? onLocationLabel : "In-Studio Session";
     const lines = [
       `Hello ${client.brandName}! I'd like to book a photography session:`,
       ``,
       `• Package: ${pkg.title}`,
-      `• Setup: ${shootMode}`,
-      `• Estimated Investment: ₦${total.toLocaleString("en-NG")}`,
+      `• Setup: ${setupLabel}`,
+      `• Estimated Investment: ${formatDemoPrice(total, currency)}`,
       `• Studio Location: ${client.location}`,
       clientName ? `• Name: ${clientName}` : null,
       shootDate ? `• Preferred Date/Time: ${shootDate}` : null,
@@ -225,7 +227,7 @@ export function PhotoStudioDemo({ client }: { client: ClientDemoConfig }) {
           <div className="relative h-[430px] sm:h-[490px]">
             <Image
               src="/demos/photo/hero-studio.jpg"
-              alt={`${client.brandName} Lagos Photography Studio Lighting`}
+              alt={`${client.brandName} ${city} Photography Studio Lighting`}
               fill
               priority
               sizes="(max-width: 1200px) 100vw, 1200px"
@@ -357,7 +359,7 @@ export function PhotoStudioDemo({ client }: { client: ClientDemoConfig }) {
                       {pkg.category}
                     </p>
                     <p className="mt-0.5 text-2xl font-bold text-white">
-                      ₦{pkg.price.toLocaleString("en-NG")}
+                      {formatDemoPrice(pkg.price, currency)}
                     </p>
                   </div>
                 </div>
@@ -440,7 +442,7 @@ export function PhotoStudioDemo({ client }: { client: ClientDemoConfig }) {
                 <div>
                   <p className="text-xs text-[#AFA699]">Estimated Session Fee</p>
                   <p className="text-xl font-bold text-white">
-                    ₦{getTotalEstimate(selected).toLocaleString("en-NG")}
+                    {formatDemoPrice(getTotalEstimate(selected), currency)}
                   </p>
                 </div>
                 <span className="rounded-md bg-[#D4B483]/15 px-2.5 py-1 text-[11px] font-semibold text-[#D4B483]">
@@ -449,18 +451,23 @@ export function PhotoStudioDemo({ client }: { client: ClientDemoConfig }) {
               </div>
 
               <div className="mb-4 grid grid-cols-2 gap-2">
-                {(["In-Studio Session", "On-Location (+₦25k)"] as const).map((mode) => (
+                {(
+                  [
+                    { id: "studio" as const, label: "In-Studio Session" },
+                    { id: "location" as const, label: onLocationLabel },
+                  ]
+                ).map((mode) => (
                   <button
-                    key={mode}
+                    key={mode.id}
                     type="button"
-                    onClick={() => setShootMode(mode)}
+                    onClick={() => setShootMode(mode.id)}
                     className={`rounded-lg border py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                      shootMode === mode
+                      shootMode === mode.id
                         ? "border-[#D4B483] bg-[#D4B483] text-[#0A0A09]"
                         : "border-white/15 bg-[#0A0A09] text-[#CFC6B8]"
                     }`}
                   >
-                    {mode}
+                    {mode.label}
                   </button>
                 ))}
               </div>
