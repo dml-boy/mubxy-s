@@ -14,6 +14,7 @@ const COMMAND_OUTPUTS: Record<string, string[]> = {
   ],
   projects: [
     "→ WhatsApp CRM (Next.js, Supabase, Meta Cloud API)",
+    "→ ICT Learner NG (Next.js, MongoDB, Gemini AI, Live Demo)",
     "→ ReachSales (Next.js, Express, MongoDB, Socket.IO, Agenda)",
     "→ DataHub Admin Console & School Management Platform",
     "→ Mubxy Roam (React Native, Expo Router, Reanimated)",
@@ -23,7 +24,7 @@ const COMMAND_OUTPUTS: Record<string, string[]> = {
     "Infra/Queues: Supabase, PostgreSQL, MongoDB, BullMQ, Redis",
   ],
   hire: [
-    "Status: Open to internships & junior software engineering roles.",
+    "Status: Open to junior roles, internships & freelance builds.",
     "Email: alamutumubarak01@gmail.com | Remote & Lagos.",
   ],
 };
@@ -149,7 +150,7 @@ export function InteractiveTerminal() {
     "APIs, Webhooks & Queues",
     "Web & React Native Apps",
   ],
-  status: "Open to internships & junior roles",
+  status: "Open to junior roles, internships & freelance",
 };`}</code>
                 <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-[#002bff] align-middle" />
               </motion.pre>

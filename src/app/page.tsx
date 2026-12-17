@@ -10,7 +10,7 @@ import { FadeIn, MaskedHeadline } from "@/components/MotionPrimitives";
 import { ProjectShowcase } from "@/components/ProjectShowcase";
 import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 import { SpotlightCard } from "@/components/SpotlightCard";
-import { EXPERIENCE, PROFILE } from "@/data/portfolio";
+import { EXPERIENCE, PROFILE, PROJECTS } from "@/data/portfolio";
 
 const ROTATING_SPECIALTIES = [
   "Full-Stack Web Apps",
@@ -219,7 +219,7 @@ export default function HomePage() {
               href="/projects"
               className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#cbc7c4] transition-colors hover:text-white"
             >
-              <span>View all 6 projects</span>
+              <span>View all {PROJECTS.length} projects</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>

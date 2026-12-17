@@ -17,6 +17,7 @@ import {
   Check,
   CheckCircle2,
   FolderGit2,
+  Globe,
   Lock,
   Play,
   RotateCcw,
@@ -366,6 +367,9 @@ export function CaseStudyClient({
                   )}
                   {project.status === "In Development" && (
                     <Wrench className="h-3 w-3" />
+                  )}
+                  {project.status === "Live Demo" && (
+                    <Globe className="h-3 w-3" />
                   )}
                   {project.status}
                 </span>

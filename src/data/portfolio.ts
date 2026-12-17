@@ -19,13 +19,21 @@ export interface Project {
   title: string;
   role: string;
   category: Exclude<ProjectCategory, "All">;
-  status?: "Private Work" | "In Development" | "Public Repo";
+  status?: "Private Work" | "In Development" | "Public Repo" | "Live Demo";
   description: string;
   highlights: string[];
   tech: string[];
   repoUrl?: string;
   demoUrl?: string;
   caseStudy: CaseStudyDetails;
+}
+
+export interface EducationItem {
+  id: string;
+  degree: string;
+  institution: string;
+  details: string;
+  period: string;
 }
 
 export interface ExperienceItem {
@@ -114,14 +122,24 @@ export const PROFILE = {
   monogram: "AM",
   title: "Full-Stack Developer",
   subtitle: "Node.js, TypeScript, React & React Native",
-  availability: "Open to internships and junior roles",
+  availability: "Open to junior roles, internships & freelance",
   location: "Lagos, Nigeria · Open to remote roles",
-  bio: "I’m a Lagos-based software developer focused on building web and mobile products with Node.js, TypeScript, Next.js, React, and React Native. I’ve contributed to CRM, outreach, admin, and school-management platforms, working on APIs, dashboards, authentication, background jobs, and third-party integrations. I’m looking for a software engineering internship or junior role where I can contribute to a product team and keep growing.",
+  bio: "I’m a Lagos-based software developer focused on building web and mobile products with Node.js, TypeScript, Next.js, React, and React Native. I’ve contributed to CRM, outreach, admin, edtech, and school-management platforms, working on APIs, dashboards, authentication, background jobs, and third-party integrations. I’m open to junior software engineering roles, internships, and freelance web or mobile builds.",
   email: "alamutumubarak01@gmail.com",
   github: "https://github.com/dml-boy",
   linkedin: "https://www.linkedin.com/in/mubarak-alamutu",
   existingPublicRepo: "https://github.com/dml-boy/php-portfolio",
 };
+
+export const EDUCATION: EducationItem[] = [
+  {
+    id: "lasu",
+    degree: "B.Sc. in Computer Science Education",
+    institution: "Lagos State University (LASU)",
+    details: "Sandwich Programme",
+    period: "In Progress",
+  },
+];
 
 export const PROJECTS: Project[] = [
   {
@@ -177,6 +195,62 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    id: "ict-learner-ng",
+    title: "ICT Learner NG",
+    role: "Full-Stack Developer",
+    category: "Full-Stack & Web",
+    status: "Live Demo",
+    demoUrl: "https://ict-learner-ng.vercel.app",
+    repoUrl: "https://github.com/dml-boy/ict-learner-ng",
+    description:
+      "AI-assisted constructivist ICT learning platform for Nigerian students and teachers with role-based portals, interactive labs, whiteboard, and progress analytics.",
+    highlights: [
+      "Built student and teacher portals with NextAuth v5 authentication, course modules, leaderboards, interactive live editor, and whiteboard.",
+      "Integrated Google Gemini AI tutoring routes, PDF parsing/uploads, Nodemailer email verification, and Upstash Redis rate limiting & QStash workflows.",
+      "Backed by MongoDB/Mongoose data models with Vitest and Supertest API integration tests.",
+    ],
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "MongoDB",
+      "NextAuth",
+      "Gemini AI",
+      "Upstash Redis",
+      "Vitest",
+    ],
+    caseStudy: {
+      timeline: "Live Production App",
+      problem:
+        "Students learning ICT needed hands-on constructivist practice—interactive code labs, guided AI help, and structured teacher analytics—rather than passive static notes.",
+      goal: "Build a full-stack learning platform with dedicated student and teacher portals, interactive labs and whiteboard, AI tutoring, and reliable API rate limiting.",
+      metricValue: 2,
+      metricSuffix: " Portals",
+      metricLabel: "Dedicated student & teacher learning workspaces",
+      beforeTitle: "Passive Learning",
+      beforePoints: [
+        "Static course PDFs without interactive coding or whiteboard tools",
+        "No automated tutoring feedback or progress analytics",
+        "Unprotected endpoints without background scheduling",
+      ],
+      afterTitle: "ICT Learner NG",
+      afterPoints: [
+        "Interactive live editor, whiteboard, labs, and leaderboards",
+        "Gemini AI tutoring protected by Upstash Redis rate limiting",
+        "NextAuth v5 role portals, QStash jobs, and Vitest API tests",
+      ],
+      outcomes: [
+        {
+          value: "Live App",
+          label: "Deployed on Vercel with public source repository on GitHub",
+        },
+        {
+          value: "Full-Stack",
+          label: "Auth, AI routes, MongoDB persistence, and automated tests",
+        },
+      ],
+    },
+  },
+  {
     id: "reachsales",
     title: "ReachSales",
     role: "Full-Stack Developer",
@@ -197,7 +271,6 @@ export const PROJECTS: Project[] = [
       "Socket.IO",
       "Agenda",
     ],
-    // Add approved demoUrl or repoUrl when ready
     caseStudy: {
       timeline: "Full-Stack Build",
       problem:
@@ -231,51 +304,6 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    id: "datahub-admin",
-    title: "DataHub Admin Platform",
-    role: "Frontend & Admin Platform Developer",
-    category: "Admin & CRM",
-    description:
-      "Operator console for managing platform users, pricing tiers, contacts, analytics, and outreach campaigns.",
-    highlights: [
-      "Designed and built responsive admin dashboards and filterable data tables.",
-      "Implemented quota and package controls, CSV/data exports, and session-handling improvements.",
-    ],
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Responsive UI"],
-    // Add approved demoUrl or repoUrl when ready
-    caseStudy: {
-      timeline: "Frontend & Admin Build",
-      problem:
-        "Operators lacked a cohesive console to manage user quotas, pricing packages, contact lists, and campaign exports without session timeouts.",
-      goal: "Build a fast, responsive operator console with clean data tables, package controls, exports, and resilient session handling.",
-      metricValue: 40,
-      metricSuffix: "%",
-      metricLabel: "Fewer operator clicks per account update",
-      beforeTitle: "Fragmented Tools",
-      beforePoints: [
-        "Manual database lookups for user quotas & pricing",
-        "Unresponsive tables on smaller laptop screens",
-        "Frequent session drops during long admin workflows",
-      ],
-      afterTitle: "DataHub Console",
-      afterPoints: [
-        "Filterable data tables with instant quota & package controls",
-        "Responsive layout across desktop and tablet viewports",
-        "Improved session-handling and one-click data exports",
-      ],
-      outcomes: [
-        {
-          value: "Streamlined",
-          label: "Centralized user, pricing, contact, and campaign controls",
-        },
-        {
-          value: "Resilient",
-          label: "Hardened session handling for uninterrupted operator work",
-        },
-      ],
-    },
-  },
-  {
     id: "school-management",
     title: "School Management Platform",
     role: "Full-Stack Developer",
@@ -294,7 +322,6 @@ export const PROJECTS: Project[] = [
       "WAHA",
       "Meta Cloud API",
     ],
-    // Add approved demoUrl or repoUrl when ready
     caseStudy: {
       timeline: "Full-Stack Build",
       problem:
@@ -328,6 +355,50 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    id: "datahub-admin",
+    title: "DataHub Admin Platform",
+    role: "Frontend & Admin Platform Developer",
+    category: "Admin & CRM",
+    description:
+      "Operator console for managing platform users, pricing tiers, contacts, analytics, and outreach campaigns.",
+    highlights: [
+      "Designed and built responsive admin dashboards and filterable data tables.",
+      "Implemented quota and package controls, CSV/data exports, and session-handling improvements.",
+    ],
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Responsive UI"],
+    caseStudy: {
+      timeline: "Frontend & Admin Build",
+      problem:
+        "Operators lacked a cohesive console to manage user quotas, pricing packages, contact lists, and campaign exports without session timeouts.",
+      goal: "Build a fast, responsive operator console with clean data tables, package controls, exports, and resilient session handling.",
+      metricValue: 40,
+      metricSuffix: "%",
+      metricLabel: "Fewer operator clicks per account update",
+      beforeTitle: "Fragmented Tools",
+      beforePoints: [
+        "Manual database lookups for user quotas & pricing",
+        "Unresponsive tables on smaller laptop screens",
+        "Frequent session drops during long admin workflows",
+      ],
+      afterTitle: "DataHub Console",
+      afterPoints: [
+        "Filterable data tables with instant quota & package controls",
+        "Responsive layout across desktop and tablet viewports",
+        "Improved session-handling and one-click data exports",
+      ],
+      outcomes: [
+        {
+          value: "Streamlined",
+          label: "Centralized user, pricing, contact, and campaign controls",
+        },
+        {
+          value: "Resilient",
+          label: "Hardened session handling for uninterrupted operator work",
+        },
+      ],
+    },
+  },
+  {
     id: "mubxy-roam",
     title: "Mubxy Roam",
     role: "React Native Developer",
@@ -347,7 +418,6 @@ export const PROJECTS: Project[] = [
       "NativeWind",
       "Reanimated",
     ],
-    // Add repoUrl when ready
     caseStudy: {
       timeline: "In Development",
       problem:
@@ -376,6 +446,52 @@ export const PROJECTS: Project[] = [
         {
           value: "Native Motion",
           label: "Reanimated-powered transitions and interactive cards",
+        },
+      ],
+    },
+  },
+  {
+    id: "creator-card-api",
+    title: "Creator Card API",
+    role: "Backend Developer",
+    category: "Full-Stack & Web",
+    status: "Public Repo",
+    repoUrl: "https://github.com/dml-boy/creator-card-api",
+    description:
+      "Node.js and Express microservice implementing a Creator Profile & Rate Card API with layered architecture, custom VSL validation, private access controls, and soft-delete persistence.",
+    highlights: [
+      "Structured with clean layered architecture separating routing, validation, service logic, and database persistence.",
+      "Implemented custom VSL validation, private access controls, soft-delete records, and automated unique slug generation with collision checks.",
+    ],
+    tech: ["Node.js", "Express", "REST API", "JavaScript"],
+    caseStudy: {
+      timeline: "Backend Microservice",
+      problem:
+        "Creator rate-card backends need strict input validation, conflict-free public profile slugs, and recoverable deletions without tangling business logic inside route handlers.",
+      goal: "Design a clean layered Node.js/Express microservice with custom VSL validation, private access guards, soft-delete persistence, and collision-safe slug generation.",
+      metricValue: 100,
+      metricSuffix: "%",
+      metricLabel: "Collision-checked unique slug generation",
+      beforeTitle: "Monolithic Routes",
+      beforePoints: [
+        "Validation and persistence tightly coupled inside controllers",
+        "Duplicate profile slugs failing on concurrent writes",
+        "Hard deletes losing historical rate-card records",
+      ],
+      afterTitle: "Layered Microservice",
+      afterPoints: [
+        "Separated route, validation, service, and persistence layers",
+        "Automated unique slug generator with collision checks",
+        "Private access controls & soft-delete record retention",
+      ],
+      outcomes: [
+        {
+          value: "Layered API",
+          label: "Clean separation of concerns for maintainable Node.js services",
+        },
+        {
+          value: "Open Source",
+          label: "Publicly inspectable repository on GitHub",
         },
       ],
     },
@@ -431,7 +547,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "Web Developer, Part-Time",
     company: "Skyestudio",
     type: "Part-Time",
-    period: "Start Month/Year – Present", // Update with your start month & year
+    period: "2025 – Present",
     bullets: [
       "Customized and extended a WhatsApp CRM using Next.js, React, TypeScript, Supabase, and the Meta WhatsApp Cloud API.",
       "Investigated webhook and message-routing issues, including phone-number formatting and duplicate events.",
@@ -444,7 +560,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "Web Development Intern",
     company: "FlexiSAF",
     type: "Remote · 6-Month Internship",
-    period: "6 Months (Add Year)", // Update with internship year
+    period: "2023 · 6 Months",
     bullets: [
       "Supported frontend and backend development of responsive web applications.",
       "Collaborated with senior developers in team meetings, code reviews, and iterative feature delivery.",
@@ -455,7 +571,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "Co-Founder / Frontend Developer",
     company: "STORIHUB",
     type: "Startup",
-    period: "2025 – Present", // Confirm this is still accurate
+    period: "2025 – Present",
     optional: true,
     bullets: [
       "Co-founded a startup focused on web solutions.",

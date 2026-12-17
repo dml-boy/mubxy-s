@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, FolderGit2, Lock, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FolderGit2, Globe, Lock, Wrench } from "lucide-react";
 import { PROJECTS, type ProjectCategory } from "@/data/portfolio";
 import { ProjectVisualPreview } from "./ProjectVisualPreview";
 import { SpotlightCard } from "./SpotlightCard";
@@ -91,6 +91,9 @@ export function ProjectShowcase({ limit }: { limit?: number }) {
                         )}
                         {project.status === "In Development" && (
                           <Wrench className="h-3 w-3" />
+                        )}
+                        {project.status === "Live Demo" && (
+                          <Globe className="h-3 w-3" />
                         )}
                         {project.status}
                       </span>

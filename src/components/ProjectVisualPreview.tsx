@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Heart, MessageSquare, TrendingUp } from "lucide-react";
+import { Check, Code2, Heart, MessageSquare, Sparkles, TrendingUp } from "lucide-react";
 
 export function ProjectVisualPreview({ projectId }: { projectId: string }) {
   const [role, setRole] = useState<"Admin" | "Teacher" | "Parent">("Admin");
+  const [ictRole, setIctRole] = useState<"Student" | "Teacher">("Student");
   const [liked, setLiked] = useState(false);
 
   if (projectId === "whatsapp-crm") {
@@ -157,6 +158,67 @@ export function ProjectVisualPreview({ projectId }: { projectId: string }) {
               }`}
             />
           </motion.button>
+        </div>
+      </div>
+    );
+  }
+
+  if (projectId === "ict-learner-ng") {
+    return (
+      <div className="mb-5 overflow-hidden rounded-xl border border-[#1c1a19] bg-[#060504] p-3.5">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="inline-flex rounded-md border border-[#1c1a19] bg-[#100e0d] p-0.5">
+            {(["Student", "Teacher"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIctRole(r);
+                }}
+                className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors cursor-pointer ${
+                  ictRole === r
+                    ? "bg-white text-[#060504]"
+                    : "text-[#6e6a65] hover:text-white"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+          <span className="inline-flex items-center gap-1 font-mono text-[9px] text-[#cbc7c4]">
+            <Sparkles className="h-2.5 w-2.5 text-[#002bff]" />
+            Gemini AI · QStash
+          </span>
+        </div>
+        <div className="rounded-lg border border-[#1c1a19] bg-[#100e0d] px-3 py-2 font-mono text-[11px] text-[#cbc7c4]">
+          {ictRole === "Student"
+            ? "Live Editor, Whiteboard & AI Tutor Ready"
+            : "Module Analytics & Cohort Progress Synced"}
+        </div>
+      </div>
+    );
+  }
+
+  if (projectId === "creator-card-api") {
+    return (
+      <div className="mb-5 overflow-hidden rounded-xl border border-[#1c1a19] bg-[#060504] p-3.5 font-mono text-[10px]">
+        <div className="mb-2 flex items-center justify-between text-[#6e6a65]">
+          <span className="inline-flex items-center gap-1.5 text-[#cbc7c4]">
+            <Code2 className="h-3 w-3 text-[#002bff]" />
+            <span>REST · Layered Service</span>
+          </span>
+          <span className="text-white">201 Created</span>
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between rounded-lg border border-[#1c1a19] bg-[#100e0d] px-2.5 py-1.5">
+            <span className="text-white">POST /api/creators</span>
+            <span className="text-[#807b76]">Slug Checked</span>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border border-[#1c1a19] px-2.5 py-1.5 text-[#807b76]">
+            <span>VSL + Access Guard</span>
+            <span className="text-[#cbc7c4]">Soft-Delete</span>
+          </div>
         </div>
       </div>
     );

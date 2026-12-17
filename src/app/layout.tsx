@@ -23,9 +23,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mubxy-s.vercel.app"),
   title: "Alamutu Mubarak | Full-Stack Developer",
   description:
-    "Lagos-based Full-Stack Developer building web and mobile products with Node.js, TypeScript, Next.js, React, and React Native. Open to internships and junior roles.",
+    "Lagos-based Full-Stack Developer building web and mobile products with Node.js, TypeScript, Next.js, React, and React Native. Open to junior roles, internships, and freelance builds.",
   keywords: [
     "Alamutu Mubarak",
     "Full-Stack Developer",
@@ -36,6 +37,14 @@ export const metadata: Metadata = {
     "React Native",
     "Lagos",
   ],
+  openGraph: {
+    title: "Alamutu Mubarak | Full-Stack Developer",
+    description:
+      "Lagos-based Full-Stack Developer building web and mobile products with Node.js, TypeScript, Next.js, React, and React Native. Open to junior roles, internships, and freelance builds.",
+    url: "https://mubxy-s.vercel.app",
+    siteName: "Alamutu Mubarak",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

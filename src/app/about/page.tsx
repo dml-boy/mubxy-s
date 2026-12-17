@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { Briefcase, Code2, Printer } from "lucide-react";
+import { Briefcase, Code2, GraduationCap, Printer } from "lucide-react";
 import { FadeIn, StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 import { SpotlightCard } from "@/components/SpotlightCard";
-import { EXPERIENCE, PROFILE, SKILL_GROUPS } from "@/data/portfolio";
+import { EDUCATION, EXPERIENCE, PROFILE, SKILL_GROUPS } from "@/data/portfolio";
 
 export default function AboutPage() {
   return (
@@ -90,6 +90,39 @@ export default function AboutPage() {
                   </ul>
                 </SpotlightCard>
               </div>
+            </FadeIn>
+          ))}
+        </div>
+      </section>
+
+      {/* Education */}
+      <section className="border-t border-[#1c1a19] py-14">
+        <h2 className="mb-8 font-mono text-xs font-semibold uppercase tracking-wider text-[#6e6a65]">
+          Education
+        </h2>
+
+        <div className="space-y-5">
+          {EDUCATION.map((edu, idx) => (
+            <FadeIn key={edu.id} delay={idx * 0.08}>
+              <SpotlightCard className="p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-white">
+                      <GraduationCap className="h-4 w-4 text-[#cbc7c4]" />
+                      <span>{edu.degree}</span>
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-[#cbc7c4]">
+                      {edu.institution}{" "}
+                      <span className="text-[#3a3734]">·</span>{" "}
+                      <span className="text-[#807b76]">{edu.details}</span>
+                    </p>
+                  </div>
+
+                  <span className="rounded-full border border-[#1c1a19] bg-[#0b0a09] px-3 py-1 font-mono text-xs text-[#cbc7c4]">
+                    {edu.period}
+                  </span>
+                </div>
+              </SpotlightCard>
             </FadeIn>
           ))}
         </div>
