@@ -22,6 +22,8 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const { totalCount, setDrawerOpen } = useCart();
 
+  if (pathname.startsWith("/demos")) return null;
+
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);

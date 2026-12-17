@@ -1,9 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 import { PROFILE } from "@/data/portfolio";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/demos")) return null;
+
   return (
     <footer className="border-t border-[#1c1a19] bg-[#060504] py-10">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between sm:px-10">
