@@ -133,10 +133,10 @@ export const PROFILE = {
 
 export const EDUCATION: EducationItem[] = [
   {
-    id: "lasu",
-    degree: "B.Sc. in Computer Science Education",
-    institution: "Lagos State University (LASU)",
-    details: "Sandwich Programme",
+    id: "fustech",
+    degree: "B.Sc. in Data Science",
+    institution: "Federal University of Science and Technology, Epe (FUSTECH)",
+    details: "Epe, Lagos, Nigeria",
     period: "In Progress",
   },
 ];
