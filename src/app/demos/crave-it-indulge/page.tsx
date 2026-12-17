@@ -1,16 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
+  ArrowRight,
+  Calendar,
   ChefHat,
   Clock,
+  Flame,
   MapPin,
   MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
-  Sparkles,
+  Star,
+  Utensils,
+  X,
 } from "lucide-react";
 
 interface MenuItem {
@@ -19,7 +25,9 @@ interface MenuItem {
   category: "Small Chops" | "Cakes & Pastries" | "Event Trays" | "Drinks";
   price: number;
   portion: string;
+  prepTime: string;
   description: string;
+  image: string;
   badge?: string;
 }
 
@@ -30,8 +38,11 @@ const MENU_ITEMS: MenuItem[] = [
     category: "Small Chops",
     price: 18500,
     portion: "Feeds 3–4",
-    description: "Puff-puff, spring rolls, samosas, peppered gizzard & crispy chicken wings.",
-    badge: "Bestseller",
+    prepTime: "45 mins",
+    description:
+      "Golden puff-puff, crispy beef samosas, vegetable spring rolls, peppered gizzard & glazed wings.",
+    image: "/demos/crave/hero-feast.jpg",
+    badge: "House Favorite",
   },
   {
     id: "meatpie-box",
@@ -39,68 +50,100 @@ const MENU_ITEMS: MenuItem[] = [
     category: "Cakes & Pastries",
     price: 12000,
     portion: "6 Large Pies",
-    description: "Rich shortcrust pastry stuffed with seasoned minced beef, potatoes & carrots.",
+    prepTime: "Same-Day",
+    description:
+      "Rich shortcrust pastry generously filled with slow-simmered spiced minced beef, potatoes & carrots.",
+    image: "/demos/crave/pastries.jpg",
+    badge: "Freshly Baked",
   },
   {
     id: "bento-cake",
-    name: "Custom Velvet Bento Cake",
+    name: "Signature Red Velvet Bento Cake",
     category: "Cakes & Pastries",
     price: 16000,
     portion: "5-inch Cake",
-    description: "Moist red velvet sponge with whipped cream cheese frosting & custom message.",
-    badge: "Same-Day",
-  },
-  {
-    id: "chicken-pie-box",
-    name: "Creamy Chicken & Sausage Rolls Mix",
-    category: "Cakes & Pastries",
-    price: 14500,
-    portion: "8 Pieces",
-    description: "4 creamy herb chicken pies + 4 golden flaky sausage rolls baked fresh.",
+    prepTime: "2 hrs",
+    description:
+      "Velvety cocoa sponge layered with whipped cream cheese swirls, crumbs & custom celebration topper.",
+    image: "/demos/crave/pastries.jpg",
+    badge: "Same-Day Gift",
   },
   {
     id: "jollof-party-tray",
-    name: "Smoky Party Jollof & Peppered Chicken Tray",
+    name: "Smoky Firewood Party Jollof & Chicken",
     category: "Event Trays",
     price: 55000,
-    portion: "2.5 Litre Tray",
-    description: "Authentic firewood-style Lagos jollof rice with 10 grilled peppered chicken cuts.",
-    badge: "Event Favorite",
+    portion: "2.5L Tray · Feeds 8–10",
+    prepTime: "2 hrs",
+    description:
+      "Authentic smoky Lagos jollof served with char-grilled peppered chicken & sweet golden dodo.",
+    image: "/demos/crave/jollof-asun.jpg",
+    badge: "Event Bestseller",
   },
   {
     id: "asun-tray",
-    name: "Spicy Grilled Asun & Plantain Tray",
+    name: "Spicy Charred Asun & Dodo Tray",
     category: "Event Trays",
     price: 48000,
-    portion: "2 Litre Tray",
-    description: "Tender spiced goat meat tossed in habanero peppers with sweet dodo.",
+    portion: "2L Tray · Feeds 6–8",
+    prepTime: "90 mins",
+    description:
+      "Tender smoky goat meat tossed in habanero pepper sauce with caramelized onions and plantain.",
+    image: "/demos/crave/jollof-asun.jpg",
+  },
+  {
+    id: "chicken-pie-box",
+    name: "Creamy Chicken & Sausage Roll Mix",
+    category: "Cakes & Pastries",
+    price: 14500,
+    portion: "8 Pieces",
+    prepTime: "Same-Day",
+    description:
+      "Four herb-infused creamy chicken pies paired with four crisp golden sausage rolls.",
+    image: "/demos/crave/pastries.jpg",
   },
   {
     id: "parfait-pack",
-    name: "Greek Yogurt & Granola Parfait (Pack of 2)",
+    name: "Greek Yogurt & Berry Granola Parfait",
     category: "Cakes & Pastries",
     price: 11000,
-    portion: "2 x 350ml",
-    description: "Thick unsweetened yogurt layered with toasted honey granola & fresh fruits.",
+    portion: "2 × 350ml Jars",
+    prepTime: "30 mins",
+    description:
+      "Thick probiotic yogurt layered with toasted honey oat granola, fresh strawberries & blueberries.",
+    image: "/demos/crave/drinks-parfait.jpg",
   },
   {
     id: "zobo-pack",
-    name: "Spiced Pineapple Zobo & Tigernut Pack",
+    name: "Spiced Pineapple Zobo (Chilled Bottles)",
     category: "Drinks",
     price: 9500,
-    portion: "4 x 500ml",
-    description: "Chilled natural hibiscus ginger zobo and creamy date-sweetened tigernut milk.",
+    portion: "4 × 500ml",
+    prepTime: "Ready Chilled",
+    description:
+      "Natural hibiscus flower brewed with fresh pineapple, ginger & cloves — zero refined sugar.",
+    image: "/demos/crave/drinks-parfait.jpg",
+    badge: "Zero Sugar",
   },
 ];
 
 const CATEGORIES = ["All", "Small Chops", "Cakes & Pastries", "Event Trays", "Drinks"] as const;
-const DELIVERY_AREAS = ["Lekki Phase 1", "Victoria Island", "Ikoyi", "Ikeja", "Yaba / Surulere"];
+const DELIVERY_AREAS = [
+  "Lekki Phase 1",
+  "Victoria Island",
+  "Ikoyi",
+  "Ikeja / GRA",
+  "Yaba / Surulere",
+];
 
 export default function CraveItIndulgeDemoPage() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [cart, setCart] = useState<Record<string, number>>({ "royal-chops-box": 1 });
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [area, setArea] = useState(DELIVERY_AREAS[0]);
+  const [deliveryNote, setDeliveryNote] = useState("");
+  const [eventGuests, setEventGuests] = useState("50 Guests");
 
   const filtered = useMemo(() => {
     return category === "All"
@@ -130,16 +173,17 @@ export default function CraveItIndulgeDemoPage() {
 
   function buildWhatsAppOrderUrl() {
     const lines = cartItems.map(
-      (i) => `• ${i.name} x${i.qty} — ₦${(i.price * i.qty).toLocaleString("en-NG")}`,
+      (i) => `• ${i.name} ×${i.qty} — ₦${(i.price * i.qty).toLocaleString("en-NG")}`,
     );
     const message = [
       `Hello Crave It Indulge! I'd like to place an order:`,
       ``,
       ...lines,
       ``,
-      `Subtotal: ₦${subtotal.toLocaleString("en-NG")}`,
+      `Order Subtotal: ₦${subtotal.toLocaleString("en-NG")}`,
       `Delivery Area: ${area}`,
       customerName ? `Customer Name: ${customerName}` : null,
+      deliveryNote ? `Note: ${deliveryNote}` : null,
     ]
       .filter(Boolean)
       .join("\n");
@@ -147,74 +191,178 @@ export default function CraveItIndulgeDemoPage() {
     return `https://wa.me/?text=${encodeURIComponent(message)}`;
   }
 
+  const cateringUrl = `https://wa.me/?text=${encodeURIComponent(
+    `Hello Crave It Indulge! I'd like an event catering quote for ${eventGuests} in Lagos.`,
+  )}`;
+
   return (
-    <div className="min-h-screen bg-[#110c0a] text-stone-100">
-      {/* Preview Banner */}
-      <div className="border-b border-rose-500/20 bg-rose-500/10 px-4 py-2 text-center text-xs text-rose-200">
+    <div className="min-h-screen bg-[#FAF6F0] text-[#1C1411]">
+      {/* Subtle Top Preview Strip */}
+      <div className="bg-[#1C1411] px-4 py-2 text-center text-[11px] text-[#E6D9C8]">
         <span>
-          Live menu preview built for <strong>Crave It Indulge</strong> by{" "}
-          <Link href="/hire" className="underline hover:text-white">
+          Custom storefront concept for <strong>Crave It Indulge</strong> · Built by{" "}
+          <Link href="/hire" className="underline text-[#F4B886] hover:text-white">
             Alamutu Mubarak
           </Link>{" "}
-          · Launch on your domain in 48h
+          · Ready to launch with your real photos in 48h
         </span>
       </div>
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-stone-800/80 bg-[#110c0a]/90 backdrop-blur-md">
+      {/* Editorial Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E6DDD0] bg-[#FAF6F0]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500 text-white">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C2412D] text-[#FAF6F0] shadow-sm">
               <ChefHat className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-bold tracking-tight text-white">Crave It Indulge</p>
-              <p className="text-[11px] text-rose-300">Lagos Pastries, Small Chops &amp; Trays</p>
+              <p
+                className="text-lg font-bold leading-none text-[#1C1411]"
+                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              >
+                Crave It Indulge
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium tracking-wide text-[#7A6557]">
+                LAGOS PATISSERIE &amp; CATERING
+              </p>
             </div>
           </div>
 
-          <a
-            href="#checkout"
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-400"
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            <span>
-              Order ({totalCount}) · ₦{subtotal.toLocaleString("en-NG")}
-            </span>
-          </a>
+          <div className="flex items-center gap-4">
+            <a
+              href="#catering"
+              className="hidden text-xs font-semibold text-[#5C493E] transition-colors hover:text-[#C2412D] sm:inline"
+            >
+              Event Catering
+            </a>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#1C1411] px-4 py-2.5 text-xs font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] cursor-pointer"
+            >
+              <ShoppingBag className="h-3.5 w-3.5 text-[#F4B886]" />
+              <span>
+                Bag ({totalCount}) · ₦{subtotal.toLocaleString("en-NG")}
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-5 pt-10 pb-8">
-        <div className="rounded-3xl border border-stone-800 bg-gradient-to-br from-rose-500/15 via-[#1a120f] to-[#110c0a] p-7 sm:p-10">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-rose-200">
-            <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/15 px-3 py-1">
-              <Sparkles className="h-3.5 w-3.5" /> Freshly Baked Daily in Lagos
-            </span>
-            <span className="inline-flex items-center gap-1 text-stone-400">
-              <Clock className="h-3.5 w-3.5 text-rose-400" /> Same-day Island &amp; Mainland dispatch
-            </span>
+      {/* Split Editorial Hero */}
+      <section className="mx-auto max-w-6xl px-5 pt-10 pb-12">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#DFD2C2] bg-[#F2E9DD] px-3.5 py-1.5 text-xs font-medium text-[#8C2D1E]">
+              <Flame className="h-3.5 w-3.5 text-[#C2412D]" />
+              <span>Baked Fresh Every Morning in Lagos</span>
+            </div>
+
+            <h1
+              className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-[#1C1411] sm:text-6xl"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
+              Gourmet Small Chops, Pastries &amp; Trays — Straight to Your Door.
+            </h1>
+
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#5C493E]">
+              No waiting hours for DM price lists. Pick your platters, flaky meat pies, or party
+              jollof trays and send your itemized order straight to WhatsApp in 30 seconds.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#menu"
+                className="inline-flex items-center gap-2 rounded-full bg-[#C2412D] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#C2412D]/20 transition-all hover:bg-[#A63523]"
+              >
+                <span>Order Today&apos;s Menu</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-[#D4C5B4] bg-white px-5 py-3.5 text-sm font-semibold text-[#1C1411] transition-colors hover:border-[#1C1411] cursor-pointer"
+              >
+                <span>View Order Bag ({totalCount})</span>
+              </button>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-[#E6DDD0] pt-6 text-xs text-[#5C493E]">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Star className="h-4 w-4 fill-[#D99B26] text-[#D99B26]" />
+                4.9 / 5 from 300+ Lagos orders
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Clock className="h-4 w-4 text-[#C2412D]" />
+                Same-Day Island &amp; Mainland Dispatch
+              </span>
+            </div>
           </div>
 
-          <h1 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            Skip the DM Wait — Pick Your Box &amp; Order in 30 Seconds.
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-stone-400 sm:text-base">
-            Tap what you want below, adjust portions, and send your complete order straight to
-            WhatsApp with transparent Naira pricing.
-          </p>
+          {/* Hero Editorial Food Photo */}
+          <div className="relative">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-[#E2D6C7] shadow-2xl shadow-[#1C1411]/10">
+              <Image
+                src="/demos/crave/hero-feast.jpg"
+                alt="Gourmet Nigerian Small Chops Platter"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+            {/* Floating Order Proof Card */}
+            <div className="absolute -bottom-5 left-5 right-5 rounded-2xl border border-[#E6DDD0] bg-white/95 p-4 shadow-xl backdrop-blur-md sm:left-6 sm:right-auto sm:w-72">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C2412D]">
+                Most Ordered Today
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-[#1C1411]">
+                Royal Small Chops Platter
+              </p>
+              <div className="mt-2 flex items-center justify-between">
+                <span className="text-sm font-bold text-[#1C1411]">₦18,500</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateQty("royal-chops-box", 1);
+                    setDrawerOpen(true);
+                  }}
+                  className="rounded-full bg-[#1C1411] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#C2412D] cursor-pointer"
+                >
+                  + Quick Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Menu Section */}
+      <section id="menu" className="mx-auto max-w-6xl px-5 pt-10 pb-16">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#E6DDD0] pb-6 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C2412D]">
+              Curated Kitchen Menu
+            </p>
+            <h2
+              className="mt-1 text-3xl font-bold text-[#1C1411] sm:text-4xl"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
+              Tap &amp; Build Your Box
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   category === cat
-                    ? "border-rose-400 bg-rose-500 text-white"
-                    : "border-stone-800 bg-[#110c0a] text-stone-400 hover:border-stone-700 hover:text-white"
+                    ? "bg-[#1C1411] text-[#FAF6F0] shadow-sm"
+                    : "border border-[#DFD2C2] bg-white text-[#5C493E] hover:border-[#1C1411] hover:text-[#1C1411]"
                 }`}
               >
                 {cat}
@@ -222,66 +370,82 @@ export default function CraveItIndulgeDemoPage() {
             ))}
           </div>
         </div>
-      </section>
 
-      {/* Menu + Order Summary */}
-      <section className="mx-auto grid max-w-6xl gap-8 px-5 pb-20 lg:grid-cols-[1.35fr_0.85fr]">
-        {/* Menu List */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Photo-Rich Menu Grid */}
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => {
             const qty = cart[item.id] ?? 0;
             return (
               <article
                 key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-stone-800 bg-[#18110e] p-5 transition-colors hover:border-rose-500/40"
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E6DDD0] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-rose-300">
-                      {item.category}
-                    </span>
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#F2E9DD]">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                     {item.badge && (
-                      <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-rose-200">
+                      <span className="absolute top-3 left-3 rounded-full bg-[#1C1411]/90 px-3 py-1 text-[11px] font-semibold text-[#FAF6F0] backdrop-blur-sm">
                         {item.badge}
                       </span>
                     )}
+                    <span className="absolute right-3 bottom-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#5C493E]">
+                      {item.prepTime}
+                    </span>
                   </div>
 
-                  <h2 className="mt-2 text-base font-bold text-white">{item.name}</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-stone-400">{item.description}</p>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#C2412D]">
+                      <span>{item.category}</span>
+                      <span className="text-[#8A7364]">{item.portion}</span>
+                    </div>
+                    <h3
+                      className="mt-1.5 text-xl font-bold text-[#1C1411]"
+                      style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                    >
+                      {item.name}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#5C493E]">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-stone-800 pt-3.5">
-                  <div>
-                    <p className="text-base font-bold text-white">
-                      ₦{item.price.toLocaleString("en-NG")}
-                    </p>
-                    <p className="text-[11px] text-stone-500">{item.portion}</p>
-                  </div>
+                <div className="flex items-center justify-between border-t border-[#F0E8DC] px-5 py-4">
+                  <span className="text-lg font-bold text-[#1C1411]">
+                    ₦{item.price.toLocaleString("en-NG")}
+                  </span>
 
                   {qty === 0 ? (
                     <button
                       type="button"
                       onClick={() => updateQty(item.id, 1)}
-                      className="inline-flex items-center gap-1 rounded-xl bg-rose-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-400 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#C2412D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#A63523] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      <span>Add</span>
+                      <span>Add to Order</span>
                     </button>
                   ) : (
-                    <div className="inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-[#110c0a] px-2 py-1">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#C2412D]/30 bg-[#FAF6F0] px-2.5 py-1">
                       <button
                         type="button"
                         onClick={() => updateQty(item.id, -1)}
-                        className="rounded-lg p-1 text-stone-300 hover:bg-stone-800 cursor-pointer"
+                        className="rounded-full p-1 text-[#1C1411] hover:bg-[#E6DDD0] cursor-pointer"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="w-5 text-center text-xs font-bold text-white">{qty}</span>
+                      <span className="w-5 text-center text-xs font-bold text-[#1C1411]">
+                        {qty}
+                      </span>
                       <button
                         type="button"
                         onClick={() => updateQty(item.id, 1)}
-                        className="rounded-lg p-1 text-stone-300 hover:bg-stone-800 cursor-pointer"
+                        className="rounded-full p-1 text-[#1C1411] hover:bg-[#E6DDD0] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -292,81 +456,206 @@ export default function CraveItIndulgeDemoPage() {
             );
           })}
         </div>
+      </section>
 
-        {/* Sticky Order Checkout Card */}
-        <aside id="checkout" className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-stone-800 bg-[#18110e] p-6">
-            <div className="flex items-center justify-between border-b border-stone-800 pb-3.5">
-              <h2 className="flex items-center gap-2 text-base font-bold text-white">
-                <ShoppingBag className="h-4 w-4 text-rose-400" />
-                <span>Your Order Bag</span>
+      {/* Event & Corporate Catering Banner */}
+      <section id="catering" className="mx-auto max-w-6xl px-5 pb-28">
+        <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-[#1C1411] p-7 text-[#FAF6F0] sm:p-12 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F4B886]">
+              <Utensils className="h-3.5 w-3.5" /> Birthdays · Bridal Showers · Office Lunches
+            </span>
+            <h2
+              className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
+              Planning a Lagos Event? Lock In Custom Trays &amp; Chops.
+            </h2>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#D7C9B8]">
+              From intimate 20-guest dinners to 200-guest corporate pop-ups, get custom menu
+              packaging delivered hot on time.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="inline-flex rounded-full border border-[#3B2D26] bg-[#291E19] p-1">
+                {["20 Guests", "50 Guests", "100+ Guests"].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setEventGuests(g)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      eventGuests === g
+                        ? "bg-[#F4B886] text-[#1C1411]"
+                        : "text-[#D7C9B8] hover:text-white"
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+
+              <a
+                href={cateringUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs font-bold text-[#0E1A12] transition-colors hover:bg-[#1FB858]"
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                <span>Request {eventGuests} Quote on WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#3B2D26]">
+            <Image
+              src="/demos/crave/jollof-asun.jpg"
+              alt="Smoky Party Jollof Catering Tray"
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Sticky Bottom Checkout Bar */}
+      {totalCount > 0 && (
+        <div className="fixed inset-x-0 bottom-4 z-30 mx-auto max-w-xl px-4">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="flex w-full items-center justify-between rounded-full bg-[#1C1411] px-5 py-3.5 text-sm font-semibold text-[#FAF6F0] shadow-2xl shadow-black/30 transition-transform hover:scale-[1.01] cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C2412D] text-xs font-bold text-white">
+                {totalCount}
+              </span>
+              <span>Review Order &amp; Checkout</span>
+            </span>
+            <span className="text-[#F4B886]">₦{subtotal.toLocaleString("en-NG")} →</span>
+          </button>
+        </div>
+      )}
+
+      {/* Slide-Over Order Bag Drawer */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-sm"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-md flex-col bg-[#FAF6F0] shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#E6DDD0] px-6 py-4">
+              <h2
+                className="text-xl font-bold text-[#1C1411]"
+                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              >
+                Your Kitchen Order
               </h2>
-              <span className="text-xs text-stone-400">{totalCount} item(s)</span>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-full border border-[#DFD2C2] p-1.5 text-[#5C493E] hover:text-[#1C1411] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {cartItems.length === 0 ? (
-              <p className="py-8 text-center text-xs text-stone-500">
-                Tap &ldquo;Add&rdquo; on any platter, pastry box, or tray to build your order.
-              </p>
-            ) : (
-              <div className="mt-4 space-y-3">
-                {cartItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-stone-800 bg-[#110c0a] px-3 py-2.5 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-white">
-                        {item.name} × {item.qty}
-                      </p>
-                      <p className="text-stone-400">
-                        ₦{(item.price * item.qty).toLocaleString("en-NG")}
-                      </p>
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+              {cartItems.length === 0 ? (
+                <p className="py-16 text-center text-sm text-[#7A6557]">
+                  Your bag is empty. Add pastries, platters, or drinks from the menu.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {cartItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-white p-3.5"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[#1C1411]">{item.name}</p>
+                        <p className="text-xs font-semibold text-[#C2412D]">
+                          ₦{(item.price * item.qty).toLocaleString("en-NG")}
+                        </p>
+                      </div>
+
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#E6DDD0] bg-[#FAF6F0] px-2 py-1">
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.id, -1)}
+                          className="p-1 text-[#1C1411] cursor-pointer"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-4 text-center text-xs font-bold">{item.qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.id, 1)}
+                          className="p-1 text-[#1C1411] cursor-pointer"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => updateQty(item.id, -item.qty)}
-                      className="text-[11px] text-stone-500 hover:text-rose-400 cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
+                  ))}
 
-                <div className="space-y-3 border-t border-stone-800 pt-4">
-                  <div>
-                    <label className="mb-1 block text-xs text-stone-300">Your Name</label>
-                    <input
-                      type="text"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="e.g., Chisom"
-                      className="w-full rounded-xl border border-stone-800 bg-[#110c0a] px-3 py-2 text-xs text-white focus:border-rose-400 focus:outline-none"
-                    />
-                  </div>
+                  <div className="space-y-3 border-t border-[#E6DDD0] pt-4">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#5C493E]">
+                        Your Name
+                      </label>
+                      <input
+                        type="text"
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        placeholder="e.g., Chisom"
+                        className="w-full rounded-xl border border-[#DFD2C2] bg-white px-3.5 py-2.5 text-sm text-[#1C1411] focus:border-[#C2412D] focus:outline-none"
+                      />
+                    </div>
 
-                  <div>
-                    <label className="mb-1 flex items-center gap-1 text-xs text-stone-300">
-                      <MapPin className="h-3 w-3 text-rose-400" />
-                      <span>Delivery Area (Lagos)</span>
-                    </label>
-                    <select
-                      value={area}
-                      onChange={(e) => setArea(e.target.value)}
-                      className="w-full rounded-xl border border-stone-800 bg-[#110c0a] px-3 py-2 text-xs text-white focus:border-rose-400 focus:outline-none"
-                    >
-                      {DELIVERY_AREAS.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
+                    <div>
+                      <label className="mb-1 flex items-center gap-1 text-xs font-semibold text-[#5C493E]">
+                        <MapPin className="h-3.5 w-3.5 text-[#C2412D]" />
+                        <span>Lagos Delivery Area</span>
+                      </label>
+                      <select
+                        value={area}
+                        onChange={(e) => setArea(e.target.value)}
+                        className="w-full rounded-xl border border-[#DFD2C2] bg-white px-3.5 py-2.5 text-sm text-[#1C1411] focus:border-[#C2412D] focus:outline-none"
+                      >
+                        {DELIVERY_AREAS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#5C493E]">
+                        Cake Message / Delivery Note (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={deliveryNote}
+                        onChange={(e) => setDeliveryNote(e.target.value)}
+                        placeholder="e.g., Deliver before 2 PM, write 'Happy Birthday!'"
+                        className="w-full rounded-xl border border-[#DFD2C2] bg-white px-3.5 py-2.5 text-sm text-[#1C1411] focus:border-[#C2412D] focus:outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
+              )}
+            </div>
 
-                <div className="flex items-center justify-between border-t border-stone-800 pt-4 text-sm">
-                  <span className="text-stone-400">Total</span>
-                  <span className="text-lg font-bold text-white">
+            {cartItems.length > 0 && (
+              <div className="border-t border-[#E6DDD0] bg-white px-6 py-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-sm text-[#5C493E]">Order Subtotal</span>
+                  <span className="text-xl font-bold text-[#1C1411]">
                     ₦{subtotal.toLocaleString("en-NG")}
                   </span>
                 </div>
@@ -375,16 +664,16 @@ export default function CraveItIndulgeDemoPage() {
                   href={buildWhatsAppOrderUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-stone-950 transition-colors hover:bg-emerald-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-bold text-[#0E1A12] shadow-lg transition-colors hover:bg-[#1FB858]"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Send Order on WhatsApp</span>
+                  <span>Send Order to WhatsApp</span>
                 </a>
               </div>
             )}
           </div>
-        </aside>
-      </section>
+        </div>
+      )}
     </div>
   );
 }
